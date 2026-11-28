@@ -20,6 +20,9 @@ use App\Domain\Organization\Models\Position;
 use App\Domain\Overtime\Enums\OvertimeCompensationType;
 use App\Domain\Overtime\Enums\OvertimeStatus;
 use App\Domain\Overtime\Models\Overtime;
+use App\Domain\Reimbursement\Enums\ReimbursementStatus;
+use App\Domain\Reimbursement\Models\ReimbursementRequest;
+use App\Domain\Reimbursement\Models\ReimbursementType;
 use App\Models\User;
 use Spatie\Permission\Models\Role;
 
@@ -182,6 +185,24 @@ beforeEach(function () {
         'reason' => 'Kendala jaringan GPS pagi',
         'status' => CorrectionStatus::PENDING,
     ]);
+
+    $reimbursementType = ReimbursementType::create([
+        'company_id' => $company->id,
+        'code' => 'TRV',
+        'name' => 'Transportasi Dinas',
+        'max_amount_per_claim' => 2000000,
+        'requires_receipt' => false,
+        'is_active' => true,
+    ]);
+
+    ReimbursementRequest::create([
+        'employee_id' => $this->subEmp->id,
+        'reimbursement_type_id' => $reimbursementType->id,
+        'claim_date' => now()->toDateString(),
+        'amount' => 250000,
+        'description' => 'Tiket kereta kunjungan klien',
+        'status' => ReimbursementStatus::PENDING,
+    ]);
 });
 
 test('hr admin sees multi module pending queue on approval center', function () {
@@ -191,7 +212,10 @@ test('hr admin sees multi module pending queue on approval center', function () 
         ->assertInertia(fn ($page) => $page
             ->component('Approvals/Index')
             ->where('canApprove', true)
-            ->has('pendingApprovals', 4)
+            ->has('pendingApprovals', 5)
+            ->where('pendingApprovals', fn ($items) => collect($items)->contains(
+                fn ($item) => $item['category'] === 'reimbursement' && str_contains($item['title'], 'Transportasi Dinas')
+            ))
         );
 });
 
@@ -202,7 +226,7 @@ test('manager only sees direct subordinates pending approvals', function () {
         ->assertInertia(fn ($page) => $page
             ->component('Approvals/Index')
             ->where('canApprove', true)
-            ->has('pendingApprovals', 3)
+            ->has('pendingApprovals', 4)
         );
 });
 
@@ -214,6 +238,6 @@ test('regular employee sees zero pending queue and sees own submissions', functi
             ->component('Approvals/Index')
             ->where('canApprove', false)
             ->has('pendingApprovals', 0)
-            ->has('mySubmissions', 3)
+            ->has('mySubmissions', 4)
         );
 });

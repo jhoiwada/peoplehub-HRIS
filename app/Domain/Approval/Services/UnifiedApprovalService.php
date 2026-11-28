@@ -140,7 +140,7 @@ class UnifiedApprovalService
             ];
         }
 
-        foreach ($this->reimbursementPendingQuery($ctx)->with(['employee.department', 'reimbursementType'])->latest('id')->limit(30)->get() as $rmb) {
+        foreach ($this->reimbursementPendingQuery($ctx)->with(['employee.department', 'type'])->latest('id')->limit(30)->get() as $rmb) {
             $amount = 'Rp '.number_format((float) $rmb->amount, 0, ',', '.');
             $items[] = [
                 'id' => 'reimbursement-'.$rmb->uuid,
@@ -150,7 +150,7 @@ class UnifiedApprovalService
                 'employee_name' => $rmb->employee?->full_name ?? '-',
                 'employee_number' => $rmb->employee?->employee_number ?? '-',
                 'department' => $rmb->employee?->department?->name ?? '-',
-                'title' => ($rmb->reimbursementType?->name ?? 'Klaim').' ('.$amount.')',
+                'title' => ($rmb->type?->name ?? 'Klaim').' ('.$amount.')',
                 'subtitle' => $rmb->claim_date->format('d M Y').' | '.$rmb->description,
                 'submitted_at' => $rmb->created_at?->format('d M Y H:i') ?? '-',
                 'sort_ts' => $rmb->created_at?->timestamp ?? 0,
@@ -355,11 +355,11 @@ class UnifiedApprovalService
             ];
         }
 
-        foreach (ReimbursementRequest::where('employee_id', $employeeId)->with('reimbursementType')->latest('id')->limit(10)->get() as $rmb) {
+        foreach (ReimbursementRequest::where('employee_id', $employeeId)->with('type')->latest('id')->limit(10)->get() as $rmb) {
             $items[] = [
                 'id' => 'my-rmb-'.$rmb->uuid,
                 'category_label' => 'Klaim Biaya',
-                'title' => ($rmb->reimbursementType?->name ?? 'Klaim').' (Rp '.number_format((float) $rmb->amount, 0, ',', '.').')',
+                'title' => ($rmb->type?->name ?? 'Klaim').' (Rp '.number_format((float) $rmb->amount, 0, ',', '.').')',
                 'subtitle' => $rmb->claim_date->format('d M Y').' | '.$rmb->description,
                 'status' => $rmb->status->value,
                 'status_label' => $rmb->status->label(),
