@@ -1,0 +1,23 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+    :root {
+        --ph-canvas: #FAF9F6;
+        --ph-surface: #FFFFFF;
+        --ph-primary: #064E3B;
+        --ph-accent: #B45309;
+    }
+
+    .dark {
+        --ph-canvas: #0B1310;
+        --ph-surface: #111C18;
+        --ph-primary: #10B981;
+        --ph-accent: #F59E0B;
+    }
+
+    body {
+        background-color: var(--ph-canvas);
+    }
+}
